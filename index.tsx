@@ -148,7 +148,6 @@ const server: TempVoiceServer = {
         }
     },
 
-    // The bot gives a channel's owner their own permission to connect, and moves it along when the channel is transferred.
     // The bot gives only a channel's owner their own permission to connect, and moves it along when the channel is transferred.
     isOwner: (channel, userId) => {
         const owners = Object.values(channel.permissionOverwrites)
