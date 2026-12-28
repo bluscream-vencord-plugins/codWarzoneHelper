@@ -8,7 +8,7 @@ Equicord user plugin for the "⭐ Call of Duty: Warzone & MW4 | Deutschland" Dis
 - **After creating a channel,** clicks Logs and Activision IDs in the voice panel (optional).
 - **Joining someone else's channel** fetches the Activision IDs of the people in it and copies the first one to your clipboard (optional).
 - **Getting back in:** the bot doesn't let you back into your own channel once it's private or full. Before you leave a channel you own (the bot gives its owner a personal Connect permission, which moves along on transfer), it clicks Public if the channel is private, and raises the user limit to the number of people in it if that's lower, so there's room for you.
-- **Auto-ban:** bans people on your TempVoiceChannels auto-ban list through the panel's Ban button when they're in a channel you own.
+- **Auto-ban:** bans people on your TempVoiceChannels auto-ban list when they're in a channel you own, with their own ban button in the voice logs, or the panel's Ban button if the logs don't list them.
 - **Parsers** for the bot's voice logs and Activision ID replies.
 
 Everything shared (menus, toolbox, delays, manual creation) is described in the TempVoiceChannels README.

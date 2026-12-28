@@ -10,6 +10,8 @@ export const PATTERNS = {
     memberOverwrite: 1,
     /** How long to wait for the bot to make a channel public before giving up. */
     publicTimeoutMs: 5000,
+    /** How long to wait for the bot to remove someone after pressing their ban button in the logs. */
+    banTimeoutMs: 10_000,
     /** Defaults for the hidden settings and the example preset. */
     defaults: {
         /** ⭐ Call of Duty: Warzone & MW4 | Deutschland */
@@ -31,6 +33,8 @@ export const PATTERNS = {
         /** "Sperren", bans someone from the channel. */
         ban: "block_button",
         logs: "logs_button",
+        /** "Sperren" next to someone in the voice logs reply: "log_ban_<userId>_0". Bans them right away. */
+        logBan: (userId: string) => new RegExp(`^log_ban_${userId}_`),
         activision: "activision_button",
         /** Only present in the bot's Activision IDs reply. */
         editGamertag: "editgamertag_button"
