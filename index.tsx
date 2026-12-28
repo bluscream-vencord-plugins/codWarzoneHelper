@@ -8,12 +8,12 @@ import { Logger } from "@utils/Logger";
 import definePlugin from "@utils/types";
 import { ChannelStore, PermissionsBits, showToast, UserStore, VoiceStateStore } from "@webpack/common";
 
-import { registerServer, TempVoiceApi, TempVoiceServer, unregisterServer } from "../tempVoiceChannels";
+import { ClickTarget, registerServer, TempVoiceApi, TempVoiceServer, unregisterServer } from "../tempVoiceChannels";
 import { copyText } from "../tempVoiceChannels/clipboard";
-import { walkComponents } from "../tempVoiceChannels/components";
 import { rememberIds } from "../tempVoiceChannels/idStore";
 import { PATTERNS as CORE_PATTERNS } from "../tempVoiceChannels/patterns";
 import { lookupIds } from "../tempVoiceChannels/profileScanner";
+import { banButton, forgetBanButton, loadBanButtons, rememberBanButtons } from "./banButtons";
 import { ActivisionEntry, isPanel, parseActivision, parseLogs } from "./parsers";
 import { PATTERNS } from "./patterns";
 import { settings } from "./settings";
@@ -191,22 +191,33 @@ const server: TempVoiceServer = {
     isBanned,
 
     async banUser(api, channelId, userId) {
+        const banned = () => isBanned(channelId, userId);
+        const remembered = banButton(channelId, userId);
+        if (remembered) {
+            await api.pause(300, 600);
+            await api.clickButton(remembered.target, remembered.customId);
+            if (await api.waitUntil(banned, PATTERNS.rememberedBanTimeoutMs)) return true;
+            logger.info("A remembered ban button didn't work, opening the logs instead");
+            forgetBanButton(channelId, userId);
+        }
+
         const panel = await api.waitForPanel();
         if (!panel) {
             api.fail("Couldn't find the voice panel, so the ban didn't go through.");
             return false;
         }
-        await api.pause(1500, 2500);
-        const banned = () => isBanned(channelId, userId);
+        // Shorter pauses than elsewhere, so they're in the channel as briefly as possible.
+        await api.pause(300, 600);
         // The logs show the last 8 joins and leaves, each with a button that bans exactly that person.
-        const inLogs = await api.clickButton(panel, PATTERNS.buttons.logs, (components, reply) => {
-            const button = [...walkComponents(components)].find(c => PATTERNS.buttons.logBan(userId).test(c.customId ?? c.custom_id ?? ""));
-            const customId = button?.customId ?? button?.custom_id;
-            return customId ? { reply, customId } : null;
+        await api.clickButton(panel, PATTERNS.buttons.logs, (components, reply) => {
+            if (!parseLogs(components)) return null;
+            rememberBanButtons(reply);
+            return true;
         });
-        await api.pause(1000, 1800);
+        await api.pause(300, 600);
+        const inLogs = banButton(channelId, userId);
         if (!inLogs) return api.pickUser(panel, PATTERNS.buttons.ban, userId, banned, `Banning ${displayName(userId)}`);
-        await api.clickButton(inLogs.reply, inLogs.customId);
+        await api.clickButton(inLogs.target, inLogs.customId);
         if (await api.waitUntil(banned, PATTERNS.banTimeoutMs)) return true;
         api.fail(`Banning ${displayName(userId)} didn't go through. The bot didn't block them.`);
         return false;
@@ -243,11 +254,19 @@ export default definePlugin({
 
     start() {
         registerServer(server);
+        loadBanButtons();
     },
 
     stop() {
         unregisterServer(server.name);
         botIds.clear();
         shownIn.clear();
+    },
+
+    flux: {
+        // Also from logs you open yourself, so a later ban takes a single click.
+        MESSAGE_CREATE({ message }: { message: ClickTarget; }) {
+            if (message.author?.id === settings.store.botId) rememberBanButtons(message);
+        }
     }
 });

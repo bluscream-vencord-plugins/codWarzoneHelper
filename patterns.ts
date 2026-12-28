@@ -12,6 +12,13 @@ export const PATTERNS = {
     publicTimeoutMs: 5000,
     /** How long to wait for the bot to block someone after pressing their ban button in the logs. */
     banTimeoutMs: 10_000,
+    /** The same for a remembered button, which may no longer work; then the logs are opened as usual. */
+    rememberedBanTimeoutMs: 3000,
+    /** Where the ban buttons from the voice logs are stored, and for how many channels. */
+    banButtonsKey: "CodWarzoneHelper_banButtons",
+    maxBanButtonChannels: 20,
+    /** Discord's component type for a button. */
+    buttonType: 2,
     /** Defaults for the hidden settings and the example preset. */
     defaults: {
         /** ⭐ Call of Duty: Warzone & MW4 | Deutschland */
@@ -34,7 +41,7 @@ export const PATTERNS = {
         ban: "block_button",
         logs: "logs_button",
         /** "Sperren" next to someone in the voice logs reply: "log_ban_<userId>_<row>". Bans them right away, even after they left. */
-        logBan: (userId: string) => new RegExp(`^log_ban_${userId}_`),
+        logBan: /^log_ban_(\d+)_/,
         activision: "activision_button",
         /** Only present in the bot's Activision IDs reply. */
         editGamertag: "editgamertag_button"
