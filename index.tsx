@@ -197,7 +197,7 @@ const server: TempVoiceServer = {
             return false;
         }
         await api.pause(1500, 2500);
-        const banned = () => isBanned(channelId, userId) || !stillHere(channelId, [userId]).length;
+        const banned = () => isBanned(channelId, userId);
         // The logs show the last 8 joins and leaves, each with a button that bans exactly that person.
         const inLogs = await api.clickButton(panel, PATTERNS.buttons.logs, (components, reply) => {
             const button = [...walkComponents(components)].find(c => PATTERNS.buttons.logBan(userId).test(c.customId ?? c.custom_id ?? ""));
@@ -208,7 +208,7 @@ const server: TempVoiceServer = {
         if (!inLogs) return api.pickUser(panel, PATTERNS.buttons.ban, userId, banned, `Banning ${displayName(userId)}`);
         await api.clickButton(inLogs.reply, inLogs.customId);
         if (await api.waitUntil(banned, PATTERNS.banTimeoutMs)) return true;
-        api.fail(`Banning ${displayName(userId)} didn't go through. The bot didn't remove them.`);
+        api.fail(`Banning ${displayName(userId)} didn't go through. The bot didn't block them.`);
         return false;
     },
 
