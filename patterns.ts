@@ -39,6 +39,8 @@ export const PATTERNS = {
         public: "public_button",
         /** "Sperren", bans someone from the channel. */
         ban: "block_button",
+        /** "Freigeben", answers with a list of the people banned from the channel. */
+        unban: "unblock_button",
         logs: "logs_button",
         /** "Sperren" next to someone in the voice logs reply: "log_ban_<userId>_<row>". Bans them right away, even after they left. */
         logBan: /^log_ban_(\d+)_/,

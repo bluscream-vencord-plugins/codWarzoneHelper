@@ -223,6 +223,16 @@ const server: TempVoiceServer = {
         return false;
     },
 
+    async unbanUser(api, channelId, userId) {
+        const panel = await api.waitForPanel();
+        if (!panel) {
+            api.fail("Couldn't find the voice panel, so the unban didn't go through.");
+            return false;
+        }
+        await api.pause(300, 600);
+        return api.pickUser(panel, PATTERNS.buttons.unban, userId, () => !isBanned(channelId, userId), `Unbanning ${displayName(userId)}`);
+    },
+
     async onJoinOthers(api, channelId, others) {
         if (!settings.store.copyActivisionOnJoin) return;
         const panel = await api.waitForPanel();
