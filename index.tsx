@@ -186,12 +186,15 @@ const server: TempVoiceServer = {
         };
     },
 
+    isBanned,
+
     async banUser(api, channelId, userId) {
         const panel = await api.waitForPanel();
         if (!panel) {
             api.fail("Couldn't find the voice panel, so the ban didn't go through.");
             return false;
         }
+        await api.pause(1500, 2500);
         return api.pickUser(panel, PATTERNS.buttons.ban, userId, () => isBanned(channelId, userId), `Banning ${displayName(userId)}`);
     },
 
