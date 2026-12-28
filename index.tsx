@@ -95,6 +95,12 @@ function isClosed(channelId: string) {
     return everyone ? (everyone.deny & (PermissionsBits.CONNECT | PermissionsBits.VIEW_CHANNEL)) !== 0n : false;
 }
 
+/** Banned: the member has their own overwrite that denies connecting. */
+function isBanned(channelId: string, userId: string) {
+    const overwrite = ChannelStore.getChannel(channelId)?.permissionOverwrites[userId];
+    return !!overwrite && (overwrite.deny & PermissionsBits.CONNECT) !== 0n;
+}
+
 const server: TempVoiceServer = {
     name: "CodWarzoneHelper",
     guildId: () => settings.store.guildId,
@@ -178,6 +184,15 @@ const server: TempVoiceServer = {
                 showToast({ text: "Your channel is now public, so you can get back in." });
             else api.fail("Making your channel public didn't go through, so it may not let you back in.");
         };
+    },
+
+    async banUser(api, channelId, userId) {
+        const panel = await api.waitForPanel();
+        if (!panel) {
+            api.fail("Couldn't find the voice panel, so the ban didn't go through.");
+            return false;
+        }
+        return api.pickUser(panel, PATTERNS.buttons.ban, userId, () => isBanned(channelId, userId), `Banning ${displayName(userId)}`);
     },
 
     async onJoinOthers(api, channelId, others) {

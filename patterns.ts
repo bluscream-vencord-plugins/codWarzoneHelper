@@ -28,6 +28,8 @@ export const PATTERNS = {
         limit: "limit_button",
         private: "private_button",
         public: "public_button",
+        /** "Sperren", bans someone from the channel. */
+        ban: "block_button",
         logs: "logs_button",
         activision: "activision_button",
         /** Only present in the bot's Activision IDs reply. */
