@@ -7,10 +7,13 @@
 import { definePluginSettings } from "@api/Settings";
 import { OptionType } from "@utils/types";
 
+import { enforceBans } from "../tempVoiceChannels";
 import { Preset, serverSettings } from "../tempVoiceChannels/presets";
+import { RequiredRoles, requiredRolesSettings } from "../tempVoiceChannels/requiredRoles";
 import { PATTERNS } from "./patterns";
 
 const PRESET_KEYS: ["presets"] = ["presets"];
+const ROLE_KEYS: ["requiredRoles"] = ["requiredRoles"];
 
 export const settings = definePluginSettings({
     ...serverSettings({
@@ -24,6 +27,14 @@ export const settings = definePluginSettings({
         defaultPresets: [
             { id: "rebirth-casual", name: "Rebirth Casual", status: "Casual Rebirth, jeder willkommen", creatorId: PATTERNS.defaults.creatorId, limit: 0, privacy: "unchanged" }
         ]
+    }),
+    ...requiredRolesSettings({
+        guildId: (): string => settings.store.guildId,
+        useRoles: (): RequiredRoles => settings.use(ROLE_KEYS).requiredRoles,
+        saveRoles: roles => {
+            settings.store.requiredRoles = roles;
+            enforceBans();
+        }
     }),
     clickPanelOnCreate: {
         type: OptionType.BOOLEAN,

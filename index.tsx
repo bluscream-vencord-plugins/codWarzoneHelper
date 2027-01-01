@@ -189,6 +189,7 @@ const server: TempVoiceServer = {
     },
 
     isBanned,
+    requiredRoles: () => settings.store.requiredRoles,
 
     async banUser(api, channelId, userId) {
         const banned = () => isBanned(channelId, userId);
