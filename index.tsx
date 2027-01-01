@@ -55,15 +55,16 @@ const displayName = (userId: string) => {
 };
 
 /** Copies the first ID and mentions the rest, since a clipboard only holds one. */
-async function copyIds(found: FoundId[], fromProfile: boolean) {
+async function copyIds(api: TempVoiceApi, found: FoundId[], fromProfile: boolean) {
     const unique = [...new Map(found.map(f => [f.id.toLowerCase(), f])).values()];
     const [first, ...rest] = unique;
     try {
         await copyText(first.id);
     } catch (err) {
         logger.error("Copying to the clipboard failed", err);
-        return showToast({ text: `Couldn't copy ${first.id} to the clipboard.`, variant: "critical" });
+        return api.fail(`Couldn't copy ${first.id} to the clipboard.`);
     }
+    api.log(`📋 Copied \`${first.id}\` of <@${first.userId}>${fromProfile ? " from their profile, since nobody here linked one with the bot" : ""}.`);
     const also = rest.map(f => `${f.id} (${displayName(f.userId)})`).join(", ");
     showToast({
         text: `Copied ${first.id} of ${displayName(first.userId)}${fromProfile ? " from their profile" : ""}${also ? `. Also here: ${also}` : ""}`,
@@ -83,10 +84,12 @@ async function copyFromProfiles(api: TempVoiceApi, channelId: string, others: st
     const { guildId } = settings.store;
     for (const userId of stillHere(channelId, others)) {
         const ids = await lookupIds(userId, guildId, CORE_PATTERNS.idKinds.activision);
-        if (ids.length) return copyIds(ids.map(id => ({ userId, id })), true);
+        if (ids.length) return copyIds(api, ids.map(id => ({ userId, id })), true);
         await api.pause(800, 1500);
     }
-    showToast({ text: "Nobody else here has an Activision ID linked with the bot or in their profile." });
+    const nobody = "Nobody else here has an Activision ID linked with the bot or in their profile.";
+    api.log(`📋 ${nobody}`);
+    showToast({ text: nobody });
 }
 
 /** Private: the bot takes away everyone's permission to see or join the channel. */
@@ -182,9 +185,10 @@ const server: TempVoiceServer = {
             if (!isClosed(channel.id)) return;
             if (tooSmall) await api.pause(1500, 2500);
             await api.clickButton(panel, PATTERNS.buttons.public);
-            if (await api.waitUntil(() => !isClosed(channel.id), PATTERNS.publicTimeoutMs))
+            if (await api.waitUntil(() => !isClosed(channel.id), PATTERNS.publicTimeoutMs)) {
+                api.log("🚪 Your channel is now public, so you can get back in.");
                 showToast({ text: "Your channel is now public, so you can get back in." });
-            else api.fail("Making your channel public didn't go through, so it may not let you back in.");
+            } else api.fail("Making your channel public didn't go through, so it may not let you back in.");
         };
     },
 
@@ -246,7 +250,7 @@ const server: TempVoiceServer = {
 
         const here = stillHere(channelId, others);
         const found = (entries ?? []).filter(e => here.includes(e.userId)).map(e => ({ userId: e.userId, id: e.activisionId }));
-        if (found.length) return copyIds(found, false);
+        if (found.length) return copyIds(api, found, false);
         if (!entries) showToast({ text: "The bot didn't send any Activision IDs, trying their profiles." });
         await copyFromProfiles(api, channelId, others);
     }
