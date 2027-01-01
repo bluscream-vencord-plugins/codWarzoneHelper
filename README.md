@@ -20,6 +20,7 @@ Clone this repo **and** [TempVoiceChannels](https://github.com/bluscream-vencord
 
 ```sh
 cd src/userplugins
+git clone https://github.com/bluscream-vencord-plugins/ephemeralMessageLogger
 git clone https://github.com/bluscream-vencord-plugins/tempVoiceChannels
 git clone https://github.com/bluscream-vencord-plugins/codWarzoneHelper
 ```
