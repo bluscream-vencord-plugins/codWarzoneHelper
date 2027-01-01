@@ -16,7 +16,7 @@ Everything shared (menus, toolbox, delays, manual creation) is described in the 
 
 ## Install
 
-Clone this repo **and** [TempVoiceChannels](https://github.com/bluscream-vencord-plugins/tempVoiceChannels) into `src/userplugins`, next to each other, then rebuild Equicord:
+Clone this repo, [TempVoiceChannels](https://github.com/bluscream-vencord-plugins/tempVoiceChannels) and [EphemeralMessageLogger](https://github.com/bluscream-vencord-plugins/ephemeralMessageLogger) into `src/userplugins`, next to each other, then rebuild Equicord:
 
 ```sh
 cd src/userplugins
@@ -25,4 +25,4 @@ git clone https://github.com/bluscream-vencord-plugins/tempVoiceChannels
 git clone https://github.com/bluscream-vencord-plugins/codWarzoneHelper
 ```
 
-Update both with `git pull` in their folders.
+Update all three with `git pull` in their folders.
